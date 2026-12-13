@@ -1,0 +1,475 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\newtheorem{conditional}[theorem]{Conditional statement}
+\newtheorem{openproblem}[theorem]{Open problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\U}{\mathrm{U}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Hess}{\operatorname{Hess}}
+\newcommand{\GPY}{\mathrm{GPY}}
+\newcommand{\loc}{\mathrm{loc}}
+\newcommand{\Om}{\Omega}
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\do\_}
+\makeatother
+\newcommand{\tagL}{\textsc{[L]}}
+\newcommand{\tagE}{\textsc{[E]}}
+\newcommand{\tagN}{\textsc{[N]}}
+\newcommand{\tagC}{\textsc{[C]}}
+\newcommand{\tagO}{\textsc{[O]}}
+\newcommand{\status}[1]{\par\noindent{\small\raggedright\textit{Status.} #1\par}\smallskip}
+\emergencystretch=1.5em
+
+\begin{document}
+
+\title[Exact global center-stabilization thresholds]{Exact Global Double-Trace Center-Stabilization Thresholds for Deformed \texorpdfstring{$\SU(N)$}{SU(N)} Yang-Mills on \texorpdfstring{$\R^3\times S^1_L$}{R3 x S1}}
+\author{Lluis Eriksson}
+\date{13 December 2026. Staged manuscript, held at the review gate; not deposited.}
+
+\begin{abstract}
+We study the one-loop holonomy effective potential of $\SU(N)$ Yang-Mills theory on $\R^3\times S^1_L$ with a double-trace deformation $\Delta V=(\pi^2L^4)^{-1}\sum_k c_k|\Tr\Om^k|^2$. Writing the Gross-Pisarski-Yaffe potential in Bernoulli form, we diagonalize its Hessian at the center-symmetric holonomy for every $N$ and obtain the sharp \emph{local} stabilization thresholds in closed form. We then determine the sharp \emph{global} thresholds for the two lowest ranks: the center-symmetric point is the unique global minimum of the one-loop potential if and only if $c_1>\pi^4/48$ for $\SU(2)$ and if and only if $c_1>5\pi^4/162$ for $\SU(3)$. Both values strictly exceed the local thresholds $\pi^2/6$ and $2\pi^2/9$, so each theory has a one-loop metastability window. The $\SU(3)$ competitor is the split holonomy $\mathrm{diag}(1,-1,-1)$, not the trivial one. The $\SU(3)$ proof is a short analytic reduction to one-variable inequalities. We also record the exact algebra of the abelianized regime (affine Cartan mass matrix, monopole action fractions $1/N$) and the exact two-loop marker $S_0=17/11$ below which the semiclassical dictionary between $L$ and the monopole action is not invertible. All exact statements are formalized in Lean~4 with Mathlib (no \texttt{sorry}, standard axioms only) and cross-checked by a zero-float rational verifier. The scope is strictly one-loop and algebraic: nothing here proves a mass gap at any $L$, the small-$L$ effective theory is conditional, and the four-dimensional continuum mass gap remains open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and scope}
+
+Yang-Mills theory compactified on a small circle with periodic boundary conditions deconfines: the one-loop potential of Gross, Pisarski and Yaffe \cite{GPY} (see also \cite{Weiss}) for the holonomy $\Om$ around $S^1_L$ is minimized at the center elements. \"Unsal and Yaffe \cite{UY} proposed to add a double-trace deformation that penalizes $|\Tr\Om^k|^2$ and restores center symmetry at small $L$, where the theory abelianizes and becomes weakly coupled; see also \cite{SU,MO}. The resulting picture of semiclassical confinement by monopole-instantons, together with the resurgence program of Dunne and \"Unsal \cite{DU} and Argyres and \"Unsal \cite{AU}, motivates the adiabatic continuity conjecture: no phase transition between small and large $L$.
+
+A basic quantitative question in this setting is: \emph{how large must the deformation be?} The usual answer is a Hessian (local) condition at the center-symmetric holonomy. This paper gives the exact answer to the \emph{global} question at one loop for $N=2,3$, and shows that it differs from the local one.
+
+\subsection*{Main results}
+Throughout, $\Om=\mathrm{diag}(e^{2\pi i x_1},\dots,e^{2\pi i x_N})$, and
+\begin{equation}\label{eq:V}
+V_{\GPY}=-\frac{2}{\pi^2L^4}\sum_{n\ge1}\frac{|\Tr\Om^n|^2}{n^4},\qquad
+\Delta V=\frac{1}{\pi^2L^4}\sum_{k=1}^{\lfloor N/2\rfloor}c_k\,|\Tr\Om^k|^2 .
+\end{equation}
+\begin{itemize}[leftmargin=1.6em]
+\item \textbf{Exact Hessian spectrum, all $N$} (Theorem~\ref{thm:hess}). At the $\Z_N$ point the Fourier mode $p$ of $L^4\Hess V_{\GPY}$ has eigenvalue $-(2/N)(\csc^2(\pi p/N)-\tfrac13)<0$.
+\item \textbf{Sharp local thresholds, all $N$} (Corollary~\ref{cor:local}). The $\Z_N$ point is a strict local minimum of $V_{\GPY}+\Delta V$ if and only if $c_k>c_k^{\loc}$ for all $k$, with $c_k^{\loc}$ given in closed form; $c_1^{\loc}=\pi^2/6$ for $\SU(2)$ and $2\pi^2/9$ for $\SU(3)$.
+\item \textbf{Sharp global threshold, $\SU(2)$} (Theorem~\ref{thm:su2}): $c_1^\ast=\pi^4/48\approx2.0294$.
+\item \textbf{Sharp global threshold, $\SU(3)$} (Theorem~\ref{thm:su3}): $c_1^\ast=5\pi^4/162\approx3.0065$.
+\item \textbf{Abelianized algebra} (Section~\ref{sec:abel}): the dual-photon mass matrix is the affine Cartan matrix of $A^{(1)}_{N-1}$ with eigenvalues $4\sin^2(\pi p/N)$ and product $N^2$; every monopole-instanton carries action fraction $1/N$.
+\item \textbf{Breakdown marker} (Section~\ref{sec:rg}): the two-loop relation between $L$ and the monopole action $S_0$ is stationary exactly at $S_0=17/11$.
+\end{itemize}
+
+\subsection*{What is and is not claimed}
+We use five status tags. \tagL: proved in Lean~4 with Mathlib, no \texttt{sorry}, axioms within $\{$\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}$\}$. \tagE: verified by exact rational arithmetic (zero floating point). \tagN: numerical evidence at 50 digits. \tagC: conditional on a stated hypothesis that is not proved here or elsewhere. \tagO: open.
+
+Table~\ref{tab:scope} lists every claim with its tag. The rigorous content is the first block: theorems about an explicit real-analytic function on a compact torus, namely the one-loop potential \eqref{eq:V}. We do \emph{not} construct Yang-Mills theory on $\R^3\times S^1_L$; we do \emph{not} prove that \eqref{eq:V} is the effective potential of such a theory beyond the standard one-loop computation of \cite{GPY}; and we do \emph{not} prove a mass gap at any $L$. Section~\ref{sec:abel} separates the exact algebra of the abelianized regime from the conditional small-$L$ effective theory, and Section~\ref{sec:open} states precisely which estimate is missing. \textbf{The four-dimensional continuum mass gap problem \cite{JW} remains open and is not advanced quantitatively by this paper.}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.60\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
+\toprule
+Claim & Status & Moves the 4D gap?\\
+\midrule
+Bernoulli form of $V_{\GPY}$; values at the center and at the $\Z_N$ point & \tagL{} \tagE & no\\
+Hessian spectrum at the $\Z_N$ point, all $N$; local thresholds & \tagL{} \tagE & no\\
+Global threshold $\pi^4/48$ for $\SU(2)$ & \tagL{} \tagE & no\\
+Global threshold $5\pi^4/162$ for $\SU(3)$ & \tagL{} \tagE & no\\
+$|\Tr\Om|^2=\chi_{\mathrm{adj}}(\Om)+1$; mixed-action quadratic form & \tagL{} \tagE & no\\
+Affine Cartan mass matrix, spectrum, product $N^2$, fractions $1/N$ & \tagL{} \tagE & no\\
+Renormalization exponents $11/3$, $17/11$; marker $S_0=17/11$ & \tagL{} \tagE & no\\
+\midrule
+Global thresholds for $N\ge4$ (lower bounds only) & \tagE{} \tagN & no\\
+Periodic quantum mechanics: exact series, Borel singularity at $2S_I$ & \tagE{} \tagN & no\\
+\midrule
+Mass gap and string tension at small $L$ & \tagC & no\\
+Adiabatic continuity in $L$; continuum limit; 4D mass gap & \tagO & this is the open problem\\
+\bottomrule
+\end{tabular}
+\caption{Claims and status. The first block is rigorous and machine checked.}\label{tab:scope}
+\end{table}
+
+\subsection*{Relation to the literature}
+The one-loop potential and its deconfining minimum are due to \cite{GPY,Weiss}. Double-trace deformations and their semiclassical consequences are due to \cite{UY,SU}; the phase structure of trace-deformed $\SU(3)$ and $\SU(4)$ at one loop, including phases in which $\Tr\Om$ is real and negative, was explored by Myers and Ogilvie \cite{MO}. The split holonomy that sets the $\SU(3)$ threshold below appears to be the phase of that type, but we have not checked the identification in detail. We have not found the closed forms $\pi^4/48$ and $5\pi^4/162$, or the statement that the global threshold strictly exceeds the Hessian threshold, in the literature; a reviewer should treat novelty as unverified. The Hessian spectrum for general $N$ is elementary and may well be known in some form. If the deformation is written as $(2/\pi^2L^4)\sum_k a_k|\Tr\Om^k|^2$, then $c_k=2a_k$.
+
+\section{Setup and conventions}\label{sec:setup}
+
+Let $x=(x_1,\dots,x_N)$ with $\sum_j x_j\in\Z$ and eigen-angles $\theta_j=2\pi x_j$. All Hessians are taken with respect to $\theta$ on the traceless subspace $\sum_j\delta\theta_j=0$ and are multiplied by $L^4$. The \emph{center-symmetric} or \emph{$\Z_N$ point} is
+\[
+x^{(0)}_j=\frac{j}{N}-\frac{N-1}{2N},\qquad j=0,\dots,N-1 ,
+\]
+for which $\Tr\Om^k=0$ unless $N\mid k$. It is the unique conjugacy class in $\SU(N)$ with $\Tr\Om^k=0$ for $1\le k\le\lfloor N/2\rfloor$: for $\SU(N)$ the elementary symmetric functions of the eigenvalues satisfy $e_{N-k}=\overline{e_k}$, so by Newton's identities these conditions force $e_1=\dots=e_{N-1}=0$, and the eigenvalues are the roots of $\lambda^N=(-1)^{N-1}$. Hence $\sum_{k\le\lfloor N/2\rfloor}|\Tr\Om^k|^2$ vanishes only at $x^{(0)}$.
+
+The Bernoulli polynomials $B_2(x)=x^2-x+\tfrac16$ and $B_4(x)=x^4-2x^3+x^2-\tfrac1{30}$ satisfy $B_4(x)=x^2(1-x)^2-\tfrac1{30}$, $B_4(1-x)=B_4(x)$ and $B_4''=12B_2$. We write $\{y\}$ for the fractional part of $y$. For local questions we write $c_k=\pi^2\gamma_k$, for global ones $c_k=\pi^4\eta_k$, so that
+\begin{equation}\label{eq:P}
+\frac{L^4}{\pi^2}\bigl(V_{\GPY}+\Delta V\bigr)=P(x)+\sum_k\eta_k|\Tr\Om^k|^2,\qquad
+P(x)=\frac23\sum_{i,j=1}^{N}B_4(\{x_i-x_j\}) .
+\end{equation}
+
+\section{Bernoulli form, Hessian spectrum, and local thresholds}\label{sec:local}
+
+\begin{theorem}[Bernoulli form]\label{thm:bern}
+For $x\in[0,1]$, $\sum_{n\ge1}\cos(2\pi nx)/n^4=-(\pi^4/3)B_4(x)$. Consequently $V_{\GPY}=(\pi^2/L^4)P(x)$ with $P$ as in \eqref{eq:P}, and
+\[
+P(\text{center})=-\frac{N^2}{45},\qquad P(x^{(0)})=-\frac{1}{45N^2}.
+\]
+\end{theorem}
+\begin{proof}
+The Fourier series is classical. Since $|\Tr\Om^n|^2=\sum_{i,j}\cos(2\pi n(x_i-x_j))$, summing over $n$ gives the formula for $V_{\GPY}$. At a center element all differences vanish and $B_4(0)=-1/30$. At $x^{(0)}$ each row of the double sum is $\sum_{k=0}^{N-1}B_4(k/N)$, which equals $N^{-3}B_4(0)$ by the multiplication theorem (or directly from the power sums $\sum k^2,\sum k^3,\sum k^4$).
+\end{proof}
+\status{\tagL{} \lean{cos_series_B4}, \lean{Pgpy_center}, \lean{Pgpy_zn}; \tagE{} checked for $N\le12$. The value at the center is the free Stefan-Boltzmann pressure. The periodic extension of $B_4$ is $C^2$ but not $C^3$, which is enough for every Hessian statement below.}
+
+The key computational input for the Hessian is a finite Fourier transform of $B_2$.
+
+\begin{lemma}[finite Fourier identity]\label{lem:B2}
+Let $N\ge2$ and let $z\ne1$ be an $N$-th root of unity. Then
+\[
+\sum_{k=0}^{N-1}B_2\!\Bigl(\frac kN\Bigr)z^k=-\frac{2z}{N(z-1)^2} .
+\]
+For $z=e^{i\vartheta}$ the right side equals $\bigl(2N\sin^2(\vartheta/2)\bigr)^{-1}$. In particular it is real, and for every phase $\varphi$,
+$\sum_{k=0}^{N-1}B_2(k/N)\cos(\varphi+k\vartheta)=\cos\varphi\,/\,(2N\sin^2(\vartheta/2))$.
+\end{lemma}
+\begin{proof}
+For every $z$ and $n$, induction on $n$ gives the polynomial identities
+\begin{align*}
+(z-1)^2\sum_{k<n}kz^k&=(n-1)z^{n+1}-nz^n+z,\\
+(z-1)^3\sum_{k<n}k^2z^k&=(n-1)^2z^{n+2}-(2n^2-2n-1)z^{n+1}+n^2z^n-z^2-z .
+\end{align*}
+Put $n=N$ and $z^N=1$, and use $\sum_{k<N}z^k=0$. Then $(z-1)^3\sum_{k<N}B_2(k/N)z^k=-2z(z-1)/N$. Finally $(e^{i\vartheta}-1)^2=-4\sin^2(\vartheta/2)e^{i\vartheta}$; the last claim is the real part after multiplication by $e^{i\varphi}$.
+\end{proof}
+\status{\tagL{} \lean{sum_B2_root}, \lean{exp_sub_one_sq}, \lean{sum_B2_cos} in \lean{Wall3D2/TrigSums.lean}.}
+
+\begin{theorem}[Hessian spectrum at the $\Z_N$ point]\label{thm:hess}
+Let $N\ge2$, and for $1\le p\le N-1$ and a real shift $s$ let $v^{(p,s)}_j=\cos(2\pi p(j-s)/N)$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item $L^4\Hess_\theta V_{\GPY}$ at $x^{(0)}$ is four times the graph Laplacian with weights $B_2(\{x^{(0)}_a-x^{(0)}_b\})$, with the sign convention that makes off-diagonal entries $-4B_2$. Every $v^{(p,s)}$ is an eigenvector, with eigenvalue
+\[
+h_p=-\frac2N\Bigl(\csc^2\frac{\pi p}{N}-\frac13\Bigr)<0 .
+\]
+\item For $N\nmid k$ the Hessian of $|\Tr\Om^k|^2$ at $x^{(0)}$ is the circulant $2k^2\cos(2\pi k(a-b)/N)$, and $v^{(p,s)}$ is an eigenvector with eigenvalue $Nk^2\,\#\{\varepsilon=\pm1:\ \varepsilon k\equiv p\bmod N\}$.
+\item $\sum_{p=1}^{N-1}\csc^2(\pi p/N)=(N^2-1)/3$, so the trace of the Hessian in (a) is $-2(N-1)/3$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) From \eqref{eq:P} and $\theta=2\pi x$, the off-diagonal entries are $-\tfrac14\cdot\tfrac23\cdot2\,B_4''=-4B_2$, and rows sum to zero. Hence $(Hv)_a=4\sum_bB_2(\{(a-b)/N\})(v_a-v_b)$. Because the summand is $N$-periodic in $a-b$, the sum over $b$ equals the sum over $m=a-b\in\{0,\dots,N-1\}$. With $\varphi=2\pi p(a-s)/N$ and $\vartheta=2\pi p/N$ we have $v_a=\cos\varphi$ and $v_{a-m}=\cos(\varphi-m\vartheta)$, so by Lemma~\ref{lem:B2} and $\sum_mB_2(m/N)=1/(6N)$,
+\[
+(Hv)_a=4\cos\varphi\Bigl(\frac1{6N}-\frac1{2N\sin^2(\pi p/N)}\Bigr)=h_p\,v_a .
+\]
+Negativity follows from $\csc^2\ge1$. (b) Use $2\cos X\cos Y=\cos(X+Y)+\cos(X-Y)$ and orthogonality of characters, $\sum_{b<N}\cos(c+2\pi mb/N)=N\cos c$ if $N\mid m$ and $0$ otherwise. (c) Sum Lemma~\ref{lem:B2} with $\varphi=0$ over $p$ and exchange the sums.
+\end{proof}
+\status{\tagL{} \lean{hessGPY_eigen}, \lean{hessGPY_neg_def}, \lean{hessDT_eigen}, \lean{sum_csc_sq}. \tagE{} for $N=2,3,4,6$ the Fourier modes have rational coordinates and are verified as exact eigenvectors; trace identities for $N\le16$. \tagN{} agreement with the matrix spectrum and with the raw series to $10^{-50}$ for $N\le9$.}
+
+So the center-symmetric point is a strict local \emph{maximum} of $V_{\GPY}$, as expected at one loop.
+
+\begin{corollary}[sharp local thresholds]\label{cor:local}
+Let $1\le k\le N/2$ and write $c_k=\pi^2\gamma_k$. The eigenvalue of the total Hessian on the modes $p=k$ and $p=N-k$ is $Nk^2(1+[2k=N])\gamma_k+h_k$, which is positive if and only if
+\[
+\gamma_k>\gamma_k^{\loc}=\frac{2\bigl(\csc^2(\pi k/N)-\tfrac13\bigr)}{N^2k^2\,(1+[2k=N])},\qquad c_k^{\loc}=\pi^2\gamma_k^{\loc}.
+\]
+In particular $\gamma_1^{\loc}=\tfrac16$ for $\SU(2)$, $\tfrac29$ for $\SU(3)$, $(\tfrac5{24},\tfrac1{96})$ for $\SU(4)$ and $(\tfrac{11}{54},\tfrac1{72},\tfrac1{486})$ for $\SU(6)$.
+\end{corollary}
+\status{\tagL{} \lean{local_threshold}, \lean{gammaLoc_su2}, \lean{gammaLoc_su3}; \tagE{} the $\SU(4)$ and $\SU(6)$ values, and positivity of the full Hessian matrices just above threshold.}
+
+\section{The global threshold for \texorpdfstring{$\SU(2)$}{SU(2)}}\label{sec:su2}
+
+For $\SU(2)$ write $\Om=\mathrm{diag}(e^{i\theta},e^{-i\theta})$ with $\theta\in[0,\pi]$ and $s=\tfrac12-\theta/\pi\in[-\tfrac12,\tfrac12]$. Then $|\Tr\Om|^2=4\sin^2(\pi s)$ and, up to an additive constant, \eqref{eq:P} becomes
+\[
+\mathcal V_\eta(s)=4\eta\sin^2(\pi s)+\tfrac43\bigl(\tfrac14-s^2\bigr)^2 ,\qquad \eta=c_1/\pi^4 .
+\]
+The $\Z_2$ point is $s=0$ and the center elements are $s=\pm\tfrac12$.
+
+\begin{lemma}\label{lem:su2}
+For $0\le s\le\tfrac12$, $\ \sin^2(\pi s)\ \ge\ 16s^2\bigl(\tfrac12-s^2\bigr)$.
+\end{lemma}
+\begin{proof}
+We use only $3.14<\pi<3.15$, $\sin x\ge x-x^3/6$ for $x\ge0$, and $\cos y\ge1-y^2/2$.
+
+\emph{Piece 1, $0\le s\le\tfrac{11}{50}$.} With $x=\pi s$ we get $\sin(\pi s)\ge\pi s(1-\pi^2s^2/6)\ge0$, hence
+$\sin^2(\pi s)\ge s^2\,\pi^2(1-\pi^2s^2/6)^2\ge s^2(\pi^2-\pi^4s^2/3)\ge s^2(9.8596-33s^2)$, and $9.8596-33s^2\ge8-16s^2$ because $17s^2\le17\cdot(0.22)^2<1.8596$.
+
+\emph{Piece 2, $r=\tfrac12-s\in[0,\tfrac7{25}]$.} Here $\sin(\pi s)=\cos(\pi r)\ge1-\pi^2r^2/2\ge0$, and
+\[
+\Bigl(1-\frac{\pi^2r^2}{2}\Bigr)^2-16s^2\Bigl(\frac12-s^2\Bigr)=r^2\Bigl[(16-\pi^2)-32r+\Bigl(16+\frac{\pi^4}{4}\Bigr)r^2\Bigr].
+\]
+The bracket is at least $6.0775-32r+40.25r^2$, which is decreasing on $[0,\tfrac7{25}]$ and equals $0.273$ at $r=\tfrac7{25}$. The two pieces cover $[0,\tfrac12]$ since $\tfrac12-\tfrac7{25}=\tfrac{11}{50}$.
+\end{proof}
+\status{\tagL{} \lean{sin_sq_lower}; \tagE{} both pieces by Bernstein coefficients over $\Q$, and independently by a second certificate with degree 7 and degree 6 Taylor polynomials.}
+
+In the variable $u=2s$ the lemma reads $\cos(\pi u)\le1-4u^2+2u^4$ on $[0,1]$, with equality at both ends. This form is reused for $\SU(3)$.
+
+\begin{theorem}[$\SU(2)$]\label{thm:su2}
+The $\Z_2$-symmetric holonomy is the unique global minimum of $V_{\GPY}+\Delta V$ if and only if
+\[
+c_1>c_1^\ast=\frac{\pi^4}{48}=2.02935606320838\ldots
+\]
+Moreover $c_1^{\loc}=\pi^2/6<\pi^4/48$. For $\pi^2/6<c_1<\pi^4/48$ the $\Z_2$ point is a strict local minimum but the center elements lie lower.
+\end{theorem}
+\begin{proof}
+$\mathcal V_\eta(s)-\mathcal V_\eta(0)=4\eta\sin^2(\pi s)-\tfrac43s^2(\tfrac12-s^2)$. If $\eta>\tfrac1{48}$ and $0<|s|\le\tfrac12$, then $\sin^2(\pi s)>0$ and by Lemma~\ref{lem:su2} the difference is at least $4(\eta-\tfrac1{48})\sin^2(\pi s)>0$. Conversely, at $s=\tfrac12$ the difference is $4\eta-\tfrac1{12}$. The comparison of thresholds is $\pi^2>8$.
+\end{proof}
+\status{\tagL{} \lean{su2_global_threshold}, \lean{su2_local_lt_global}.}
+
+At $c_1=\pi^4/48$ the one-loop potential has a first-order transition between the center-symmetric and the center-broken minimum.
+
+\section{The global threshold for \texorpdfstring{$\SU(3)$}{SU(3)}}\label{sec:su3}
+
+Order the eigen-phases on the circle and let $g_1,g_2,g_3\ge0$, $g_1+g_2+g_3=1$, be the three consecutive gaps. This parametrizes the Weyl alcove; the $\Z_3$ point is $g=(\tfrac13,\tfrac13,\tfrac13)$, the center elements are the vertices, and the \emph{split} holonomies $\mathrm{diag}(1,-1,-1)$ and its two $\Z_3$ images are the edge midpoints $g=(0,\tfrac12,\tfrac12)$ and permutations. On the alcove
+\[
+D:=|\Tr\Om|^2=3+2\sum_{i=1}^3\cos(2\pi g_i),\qquad
+P=\frac23\Bigl(3B_4(0)+2\sum_{i=1}^3B_4(g_i)\Bigr),\qquad P(\Z_3)=-\frac1{405},
+\]
+and both are symmetric in the gaps. Put $F_\eta=\eta D+P+\tfrac1{405}$, so that $F_\eta\ge0$ with equality only at the $\Z_3$ point is the statement of global stability.
+
+\begin{theorem}[$\SU(3)$]\label{thm:su3}
+The $\Z_3$-symmetric holonomy is the unique global minimum of $V_{\GPY}+\Delta V$ if and only if
+\[
+c_1>c_1^\ast=\frac{5\pi^4}{162}=3.00645342697538\ldots
+\]
+Moreover $c_1^{\loc}=2\pi^2/9<5\pi^4/162$. For $c_1<5\pi^4/162$ the split holonomy $\mathrm{diag}(1,-1,-1)$ lies strictly below the $\Z_3$ point.
+\end{theorem}
+
+The split holonomy gives the lower bound: there $D=1$ and $P+\tfrac1{405}=-\tfrac5{162}$, so $F_\eta=\eta-\tfrac5{162}$. (At a center element the corresponding ratio is $16/729<5/162$, so the trivial holonomy is \emph{not} the first competitor.) The content of the theorem is the upper bound $F_{5/162}\ge0$ on the whole alcove. A direct attack is two-dimensional and has four degenerate zeros. The following reduction makes it one-dimensional.
+
+By symmetry we may assume that $t:=g_3$ is the smallest gap (\emph{Weyl sector}). Put
+\[
+d=g_1-g_2,\qquad C=\cos(\pi t),\qquad S=\sin^2(\pi d/2).
+\]
+In the sector, $0\le t\le\tfrac13$ and $|d|\le1-3t$, and both types of zeros lie on the line $d=0$: the $\Z_3$ point at $t=\tfrac13$ and the split point at $t=0$.
+
+\begin{lemma}[sector decomposition]\label{lem:dec}
+For $g_1+g_2+t=1$,
+\begin{align*}
+D&=(2C-1)^2+8CS,\\
+P+\frac1{405}&=-\frac5{162}R(t)+\Bigl(t^2-\frac13\Bigr)d^2+\frac{d^4}{6},\qquad R(t)=\frac{(1-3t)^2(5+30t-27t^2)}{5}.
+\end{align*}
+\end{lemma}
+\begin{proof}
+$\cos2\pi g_1+\cos2\pi g_2=2\cos(\pi(1-t))\cos(\pi d)=-2C(1-2S)$ and $\cos2\pi t=2C^2-1$. The second line is a polynomial identity after substituting $g_{1,2}=(1-t\pm d)/2$.
+\end{proof}
+
+\begin{lemma}[line lemma]\label{lem:line}
+For $0\le t\le\tfrac13$, $\ (2\cos\pi t-1)^2\ge R(t)$, with equality at $t=0$ and $t=\tfrac13$.
+\end{lemma}
+\begin{proof}
+\emph{Piece 1, $0\le t\le\tfrac14$.} With $\kappa=(3.15)^2=\tfrac{3969}{400}>\pi^2$ and $\cos y\ge1-y^2/2$ we get $2C-1\ge1-\kappa t^2>0$, and
+\[
+(1-\kappa t^2)^2-R(t)=t^2\Bigl[\Bigl(\frac{162}{5}-2\kappa\Bigr)-\frac{432}{5}t+\Bigl(\kappa^2+\frac{243}{5}\Bigr)t^2\Bigr].
+\]
+The bracket is a quadratic with vertex at $t\approx0.294>\tfrac14$, so on $[0,\tfrac14]$ it is at least its value $0.146$ at $t=\tfrac14$.
+
+\emph{Piece 2, $\tfrac14\le t\le\tfrac13$.} The cosine is concave on $[\pi/4,\pi/3]$, so it lies above its chord:
+$C\ge\tfrac12+6(\sqrt2-1)(\tfrac13-t)\ge\tfrac12+\tfrac{62}{25}(\tfrac13-t)$, that is $2C-1\ge\tfrac{124}{75}(1-3t)\ge0$. Since $(124/75)^2>2.73$ while $(5+30t-27t^2)/5\le\tfrac{12}{5}$ on this interval, the claim follows.
+\end{proof}
+
+\begin{lemma}[bracket lemma]\label{lem:br}
+Let $0\le t\le\tfrac13$, $0\le d^2\le(1-3t)^2$ and $C\ge1-\tfrac32t$. Then
+\[
+\frac{20}{81}\,C\,(2-d^2)+t^2-\frac13+\frac{d^2}{6}\ >\ 0 .
+\]
+\end{lemma}
+\begin{proof}
+Since $2-d^2>0$ it suffices to take $C=1-\tfrac32t$. The expression is then $G_0(t)+d^2k(t)$ with $G_0=\tfrac{13}{81}-\tfrac{20}{27}t+t^2>0$ (negative discriminant) and $k(t)=\tfrac{10}{27}t-\tfrac{13}{162}$. If $k\ge0$ we are done. Otherwise $t<\tfrac{13}{60}$ and the minimum over $d^2$ is at $d^2=(1-3t)^2$, where the value is $\tfrac{13}{162}+\tfrac t9-\tfrac{35}{18}t^2+\tfrac{10}{3}t^3\ge\tfrac{13}{162}-\tfrac{67}{216}t>0$ for $0\le t\le\tfrac{13}{60}$.
+\end{proof}
+\status{\tagL{} Lemmas \ref{lem:dec} to \ref{lem:br} are \lean{Dgap_decomp}, \lean{Pgap_decomp}, \lean{su3_line}, \lean{su3_bracket} in \lean{Wall3D2/TrigBounds.lean}. \tagE{} every polynomial inequality above is re-proved over $\Q$ by Bernstein coefficients, and the identities on product grids larger than the degree (\lean{su3_analytic_bernstein.py}).}
+
+\begin{proof}[Proof of Theorem~\ref{thm:su3}]
+Work in the Weyl sector. The chord of the concave function $\cos$ on $[0,\pi/3]$ gives $C\ge1-\tfrac32t\ge\tfrac12$. Lemma~\ref{lem:su2} at $s=|d|/2$ gives $S\ge2d^2-d^4$. By Lemma~\ref{lem:dec},
+\begin{align*}
+F_{5/162}&=\frac5{162}\bigl[(2C-1)^2-R(t)\bigr]+\frac{20}{81}CS+\Bigl(t^2-\frac13\Bigr)d^2+\frac{d^4}6\\
+&\ge\frac5{162}\bigl[(2C-1)^2-R(t)\bigr]+d^2\Bigl[\frac{20}{81}C(2-d^2)+t^2-\frac13+\frac{d^2}{6}\Bigr]\ \ge\ 0
+\end{align*}
+by Lemmas \ref{lem:line} and \ref{lem:br}. Now let $\eta>\tfrac5{162}$. Then $F_\eta=(\eta-\tfrac5{162})D+F_{5/162}\ge(\eta-\tfrac5{162})D$, and $D=(2C-1)^2+8CS$ with $C\ge\tfrac12$ vanishes only if $C=\tfrac12$, that is $t=\tfrac13$, which forces $g=(\tfrac13,\tfrac13,\tfrac13)$. So $F_\eta>0$ away from the $\Z_3$ point. The converse is the split-point computation, and $2\pi^2/9<5\pi^4/162$ is $5\pi^2>36$.
+\end{proof}
+\status{\tagL{} \lean{su3_certificate}, \lean{su3_split_value}, \lean{su3_global_threshold}, \lean{su3_local_lt_global}. \tagE{} Independently of the analytic proof, a zero-float rational interval branch-and-bound (\lean{su3_global_certificate.py}; Machin enclosure of $\pi$, Taylor forms with Lagrange remainders, outward rounding to dyadics of size $2^{-80}$) certifies $F_{5/162}>0$ on $1489$ boxes covering the alcove outside four small patches around the zeros, and positive definiteness of the interval Hessian on each patch. That computation also shows that the zero set of $F_{5/162}$ is exactly the $\Z_3$ point and the three split points. \tagN{} A 50-digit sweep of the alcove places the supremum of $(P(\Z_3)-P)/D$ at the split points, equal to $5/162$ to all digits.}
+
+\begin{remark}[the metastability windows]
+Numerically, the windows are $1.6449<c_1<2.0294$ for $\SU(2)$ and $2.1932<c_1<3.0065$ for $\SU(3)$. A deformation that passes the Hessian test but lies in the window does \emph{not} give a center-symmetric vacuum at one loop.
+\end{remark}
+
+\begin{remark}[general $N$]\label{rem:N}
+For $N\ge4$ the stability region is a subset of the $(c_1,\dots,c_{\lfloor N/2\rfloor})$ space and we do not determine it. With all $c_k=c$, a finite global threshold exists by compactness, since the denominator $\sum_k|\Tr\Om^k|^2$ vanishes only at $x^{(0)}$ and is bounded below by a positive quadratic form there. Exact rational competitors give the lower bounds $\eta^\ast\ge\tfrac1{48}$ ($N=4$), $\tfrac{3281}{168000}$ ($N=5$), $\tfrac{107}{6480}$ ($N=6$) \tagE; preliminary non-certified numerics suggest that these are not sharp.
+\end{remark}
+
+\section{Two exact identities relating the deformation to adjoint couplings}\label{sec:bridge}
+
+\begin{proposition}\label{prop:bridge}
+(a) For unit complex numbers $z_1,\dots,z_N$, $|\sum_iz_i|^2=(N-1)+\sum_{i\ne j}\mathrm{Re}(z_i\bar z_j)+1$; that is, $|\Tr\Om|^2=\chi_{\mathrm{adj}}(\Om)+1$.
+(b) For real $a_1,\dots,a_N$ with $\sum_ia_i=0$, $\ \frac1{N^2}\cdot\frac12\sum_{i,j}(a_i-a_j)^2=2\cdot\frac1{2N}\sum_ia_i^2$.
+\end{proposition}
+\status{\tagL{} \lean{abs_tr_sq_eq_adj}, \lean{mixed_action_quadratic}.}
+
+Part (a) says that the double-trace deformation is exactly a Polyakov-line coupling in the adjoint representation with a negative coefficient; note $\chi_{\mathrm{adj}}(\Om^{(0)})=-1$, its minimum. Part (b) is the naive continuum limit of a mixed fundamental-adjoint \emph{plaquette} action: the adjoint plaquette term has twice the quadratic coefficient of the fundamental one, so it renormalizes $1/g^2$ ($\beta_{\mathrm{eff}}=\beta_F+2\beta_A$) and produces no holonomy potential at tree level. A negative adjoint plaquette coupling is therefore a different operator from the double-trace deformation, and should not be expected to stabilize the center by itself.
+
+\section{The abelianized regime: exact algebra and a conditional statement}\label{sec:abel}
+
+\subsection{Exact algebra}
+At the $\Z_N$ holonomy the gauge group is broken to $\U(1)^{N-1}$ and there are $N$ types of monopole-instantons, with charges the simple roots $\alpha_i=e_i-e_{i+1}$ and the affine root $\alpha_N=e_N-e_1$ \cite{LeeYi,KvB}. Their actions are $8\pi^2/g^2$ times the eigenvalue gaps.
+
+\begin{theorem}[affine Cartan spectrum]\label{thm:cartan}
+Let $N\ge2$ and let $M$ be the Laplacian of the $N$-cycle, $M=\sum_{i=1}^N\alpha_i\alpha_i^{\mathsf T}$, that is, the affine Cartan matrix of $A^{(1)}_{N-1}$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item $Mv^{(p,s)}=4\sin^2(\pi p/N)\,v^{(p,s)}$ for the Fourier vectors of Theorem~\ref{thm:hess}.
+\item $\prod_{p=1}^{N-1}4\sin^2(\pi p/N)=N^2$.
+\item At the $\Z_N$ point every gap equals $1/N$: each of the $N$ monopole-instantons has action $S_0=8\pi^2/(Ng^2)$ and topological charge $1/N$.
+\item The nonzero eigenvalues are $\{3,3\}$ for $N=3$, $\{2,4,2\}$ for $N=4$ and $\{1,3,4,3,1\}$ for $N=6$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) $v_{a+1}+v_{a-1}=2\cos(2\pi p/N)v_a$ with indices mod $N$. (b) $4\sin^2(\pi p/N)=|1-\zeta^p|^2$ for $\zeta=e^{2\pi i/N}$ and $\prod_{p=1}^{N-1}(1-\zeta^p)=N$. (c) and (d) are direct.
+\end{proof}
+\status{\tagL{} \lean{cycleLap_eigen}, \lean{prod_mass_sq}, \lean{monopole_fractions}, \lean{massSq_su3}, \lean{massSq_su4}, \lean{massSq_su6}. \tagE{} characteristic polynomials and traces for $N\le8$.}
+
+In the semiclassical description of the deformed theory \cite{UY} there are no fermion zero modes, monopole-instantons contribute at order $e^{-S_0}$ as in Polyakov's mechanism \cite{Polyakov}, and the dual photons have the potential $-\zeta\sum_i\cos(\alpha_i\cdot\sigma)$. Its Hessian at $\sigma=0$ is $\zeta M$, so \emph{if} that description holds, the dual-photon masses satisfy
+\[
+\frac{m_p}{m_1}=\frac{\sin(\pi p/N)}{\sin(\pi/N)},\qquad p=1,\dots,N-1 .
+\]
+Only these ratios are convention independent. Magnetic bions, with charges $\alpha_i-\alpha_{i+1}$ of squared length $6$, and neutral bions are of order $e^{-2S_0}$ and are subleading in the purely bosonic deformed theory; they dominate only when adjoint fermions are present.
+
+\subsection{What is conditional}
+The exact statements above concern a finite matrix. A mass gap is a statement about a quantum field theory, and here the logic is conditional.
+
+\begin{hypothesis}[small-$L$ effective theory]\label{hyp:eff}
+For some $L>0$: (i) a continuum deformed Yang-Mills theory on $\R^3\times S^1_L$ exists; (ii) its long-distance correlation functions of gauge-invariant local observables coincide with those of a three-dimensional multi-component Coulomb gas of the $N$ monopole species at fugacity $\zeta(L)$; (iii) that gas is in a regime where a Debye screening theorem of the type of Brydges and Federbush \cite{BF} applies.
+\end{hypothesis}
+
+\begin{conditional}\label{cond:gap}
+Under Hypothesis~\ref{hyp:eff}, connected correlations decay exponentially, with rate governed at leading order by the smallest dual-photon mass $m_1\propto2\sin(\pi/N)$, and the string tension is positive.
+\end{conditional}
+
+\status{\tagC. Rigorous screening and confinement results exist for the \emph{effective} models: Brydges and Federbush \cite{BF} for Debye screening in Coulomb gases, and G\"opfert and Mack \cite{GM} for confinement in the three-dimensional $\U(1)$ lattice gauge theory at all couplings. Neither (i) nor (ii) is established: the construction of the continuum theory on $\R^3\times S^1_L$ has the same ultraviolet problem as on $\R^4$, and the reduction (one-loop holonomy potential, semiclassical monopole measure, dilute-gas resummation) is not rigorous. In Lean the screening property is only a definition (\lean{DebyeScreening}), with no theorem attached to it.}
+
+Even granting the hypothesis, the semiclassical photon mass scales like a positive power of $L\Lambda$ times logarithms, so the gap measured in units of $\Lambda$ tends to zero as $L\to0$. A uniform lower bound on $(0,\infty)$ is therefore the wrong target; see Open problem~\ref{open}.
+
+\subsection{Resurgence: an exact toy model}
+For the periodic quantum mechanics $H=-\tfrac12\partial_x^2+\sin^2(gx)/(2g^2)$, the kind of model to which the analysis of \cite{DU} reduces at small $L$, the ground-state perturbation series can be generated exactly over $\Q$:
+\[
+E_0=\frac12-\frac{g^2}{8}-\frac{g^4}{32}-\frac{3g^6}{128}-\frac{53g^8}{2048}-\dots
+\]
+All coefficients $e_n$ with $1\le n\le30$ are negative, and $(n-1)/4<e_{n+1}/e_n<(n+2)/4$ for $8\le n<30$ \tagE. A 50-digit Richardson fit gives $e_n\sim-K\,\Gamma(n+\beta)/4^n$ with $\beta=1.000000\pm4\cdot10^{-6}$ \tagN. The Borel singularity is thus at $t=4=2S_Ig^2$ with $S_I=2/g^2$: it sits at the instanton-anti-instanton action, as in the Bogomolny and Zinn-Justin mechanism \cite{Bog,ZJ}. For gauge theory the corresponding cancellation \cite{AU} is semiclassical and conjectural; nothing in this paper proves it.
+
+\section{Where the semiclassical dictionary ends}\label{sec:rg}
+
+With $b_0=11N/3$ and $b_1=34N^2/3$, and $m_W=2\pi/(NL)$, the monopole fugacity obeys, at one and two loops,
+\[
+e^{-S_0}=\Bigl(\frac{\Lambda}{m_W}\Bigr)^{11/3},\qquad
+e^{-S_0}=\Bigl(\frac{\Lambda}{m_W}\Bigr)^{11/3}\Bigl(\frac{11}{6S_0}\Bigr)^{17/11}.
+\]
+\begin{proposition}\label{prop:rg}
+For every $N\ge1$: $b_0/N=11/3$ and $b_1/(2Nb_0)=17/11$. The two-loop relation is $\tfrac{11}{3}\log(m_W/\Lambda)=h(S_0)$ with $h(S)=S+\tfrac{17}{11}\log\frac{11}{6S}$, and $h'(S)=1-\tfrac{17}{11S}$ vanishes exactly at $S=\tfrac{17}{11}$ and is negative below.
+\end{proposition}
+\status{\tagL{} \lean{rg_exponent}, \lean{rg_two_loop_exponent}, \lean{twoLoopMap_hasDerivAt}, \lean{twoLoop_breakdown}, \lean{twoLoop_deriv_neg}.}
+
+So the two-loop map $L\mapsto S_0$ cannot be inverted for $S_0<17/11$. Numerically \tagN{} this corresponds to $NL\Lambda\approx3.8359$, that is $L\Lambda\approx1.918$ for $\SU(2)$ and $1.279$ for $\SU(3)$. This is a statement about the perturbative dictionary, in a particular scheme; it is not a phase transition. Monopoles overlap already for $S_0=O(1)$, and the one-loop thresholds of Sections \ref{sec:su2} and \ref{sec:su3} are weak-coupling statements that lose their meaning in the same window: at $L\Lambda\sim1$ the holonomy potential is non-perturbative. Whether any fixed deformation keeps the center-symmetric vacuum stable through that window is not known.
+
+\section{What remains open}\label{sec:open}
+
+\begin{openproblem}[no gap closure along $L$]\label{open}
+Let $\Delta(L)$ be the spectral gap, in units of $\Lambda$, of center-stabilized Yang-Mills theory on $\R^3\times S^1_L$. Show that the theory exists for every $L>0$, that $\Delta(L)>0$ for every $L>0$, and that there are $\Delta_0>0$ and $L_0$ with $\Delta(L)\ge\Delta_0$ for all $L\ge L_0$.
+\end{openproblem}
+
+This is recorded in Lean as a definition of a proposition (\lean{NoGapClosureAlongL}), never as an axiom, and nothing is derived from it. The results of this paper do not approach it. Three layers are missing, in increasing order of difficulty.
+\begin{enumerate}[leftmargin=2em]
+\item \emph{Small $L$.} Even $\Delta(L)>0$ for small $L$ needs a constructive ultraviolet theory on $\R^3\times S^1_L$ and a rigorous reduction to a screened Coulomb gas, uniform in the cutoff.
+\item \emph{No transition.} A zero-free region of the partition function in a complex neighbourhood of the $L$ axis, uniform in the volume, would give an analytic free energy \cite{LY}. That would exclude a thermodynamic transition but would not give a gap. Lattice simulations support continuity \cite{BCD}; simulations are not proof.
+\item \emph{Gap persistence.} A uniform mixing or log-Sobolev estimate \cite{SZ} across the window $S_0=O(1)$ to $O(10)$, uniform in the lattice spacing, with the deformation above the true non-perturbative stabilization threshold. That threshold cannot presently be computed, and uniformity in the lattice spacing is the Millennium problem itself \cite{JW}.
+\end{enumerate}
+In short, compactification replaces the crossover in the bare coupling by a crossover in $L$; it does not remove it.
+
+\section{Verification layers}\label{sec:verif}
+
+The package accompanying this manuscript has five layers.
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{Lean 4.36.0 with Mathlib.} \lean{lean/Wall3D2Spec.lean} contains every statement tagged \tagL{} (all 22 formerly unproved targets of the specification, plus the additional statements cited above). \lean{lean/AuditAxioms.lean} computes the axiom closure of every declaration in the namespace and fails unless it is contained in $\{$\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}$\}$; there is no \lean{sorry}, no custom axiom and no \lean{native_decide}. The build has no warnings.
+\item \textbf{Zero-float exact verifier.} \lean{verify/verify_zero_float.py} uses only integers and rationals, enforced by an audit of its own syntax tree; 137 checks, including the $\SU(3)$ branch-and-bound certificate and the Bernstein certificates of Section~\ref{sec:su3}.
+\item \textbf{50-digit numerics.} \lean{verify/numerics_mp50.py} for the statements tagged \tagN.
+\item \textbf{Tests.} \lean{verify/test_verify.py} under \lean{pytest -W error}.
+\item \textbf{This manuscript}, with the claim-to-artifact map of Table~\ref{tab:map}.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
+\toprule
+Statement & Lean & Exact or numeric check\\
+\midrule
+Theorem \ref{thm:bern} & \lean{cos_series_B4}, \lean{Pgpy_center}, \lean{Pgpy_zn}, \lean{B4_deriv2} & Bernoulli block; N1\\
+Lemma \ref{lem:B2} & \lean{sum_B2_root}, \lean{sum_B2_cos} & Fourier basis checks\\
+Theorem \ref{thm:hess} & \lean{hessGPY_eigen}, \lean{hessGPY_neg_def}, \lean{hessDT_eigen}, \lean{sum_csc_sq} & Hessian block; N2\\
+Corollary \ref{cor:local} & \lean{local_threshold}, \lean{gammaLoc_su2}, \lean{gammaLoc_su3} & threshold table; N3\\
+Lemma \ref{lem:su2}, Theorem \ref{thm:su2} & \lean{sin_sq_lower}, \lean{su2_global_threshold}, \lean{su2_local_lt_global} & two $\SU(2)$ certificates\\
+Lemmas \ref{lem:dec} to \ref{lem:br} & \lean{Dgap_decomp}, \lean{Pgap_decomp}, \lean{su3_line}, \lean{su3_bracket} & Bernstein certificates; N7\\
+Theorem \ref{thm:su3} & \lean{su3_certificate}, \lean{su3_split_value}, \lean{su3_global_threshold}, \lean{su3_local_lt_global} & 1489-box certificate; N4\\
+Proposition \ref{prop:bridge} & \lean{abs_tr_sq_eq_adj}, \lean{mixed_action_quadratic} & Laurent identity, $N\le6$\\
+Theorem \ref{thm:cartan} & \lean{cycleLap_eigen}, \lean{prod_mass_sq}, \lean{monopole_fractions}, \lean{massSq_su3}, \lean{massSq_su4}, \lean{massSq_su6} & dual-photon block\\
+Proposition \ref{prop:rg} & \lean{rg_exponent}, \lean{rg_two_loop_exponent}, \lean{twoLoop_breakdown} & RG block; N6\\
+\bottomrule
+\end{tabular}
+\caption{Claim-to-artifact map. Labels N1 to N7 refer to sections of the 50-digit log.}\label{tab:map}
+\end{table}
+
+\subsection*{Limits of the formalization}
+The Lean development proves statements about explicit real functions and finite matrices. It does not formalize the derivation of the one-loop potential from a path integral, the identification of the matrices of Theorem~\ref{thm:hess} with second derivatives of $V_{\GPY}$ (that step is the short computation in the proof above), monopole-instantons, or any quantum field theory. The count of theorems is not a measure of depth.
+
+\subsection*{Disclosure}
+The mathematics, code, formalization and text were produced with substantial assistance from large language models under the direction of the author, and are staged for independent review before any deposit. Bibliographic data were written from memory and should be checked.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{AU} P.~C.~Argyres and M.~\"Unsal, \emph{The semi-classical expansion and resurgence in gauge theories: new perturbative, instanton, bion, and renormalon effects}, JHEP 08 (2012), 063.
+
+\bibitem{Bog} E.~B.~Bogomolny, \emph{Calculation of instanton-anti-instanton contributions in quantum mechanics}, Phys.\ Lett.\ B 91 (1980), 431.
+
+\bibitem{BCD} C.~Bonati, M.~Cardinali and M.~D'Elia, \emph{$\theta$ dependence in trace deformed $SU(3)$ Yang-Mills theory: a lattice study}, Phys.\ Rev.\ D 98 (2018), 054508.
+
+\bibitem{BF} D.~C.~Brydges and P.~Federbush, \emph{Debye screening}, Comm.\ Math.\ Phys.\ 73 (1980), 197.
+
+\bibitem{DU} G.~V.~Dunne and M.~\"Unsal, \emph{Resurgence and trans-series in quantum field theory: the $\mathbb{CP}^{N-1}$ model}, JHEP 11 (2012), 170.
+
+\bibitem{GM} M.~G\"opfert and G.~Mack, \emph{Proof of confinement of static quarks in 3-dimensional $U(1)$ lattice gauge theory for all values of the coupling constant}, Comm.\ Math.\ Phys.\ 82 (1982), 545.
+
+\bibitem{GPY} D.~J.~Gross, R.~D.~Pisarski and L.~G.~Yaffe, \emph{QCD and instantons at finite temperature}, Rev.\ Mod.\ Phys.\ 53 (1981), 43.
+
+\bibitem{JW} A.~Jaffe and E.~Witten, \emph{Quantum Yang-Mills theory}, in: The Millennium Prize Problems, Clay Mathematics Institute, 2006.
+
+\bibitem{KvB} T.~C.~Kraan and P.~van Baal, \emph{Periodic instantons with non-trivial holonomy}, Nucl.\ Phys.\ B 533 (1998), 627.
+
+\bibitem{LY} T.~D.~Lee and C.~N.~Yang, \emph{Statistical theory of equations of state and phase transitions. II. Lattice gas and Ising model}, Phys.\ Rev.\ 87 (1952), 410.
+
+\bibitem{LeeYi} K.~Lee and P.~Yi, \emph{Monopoles and instantons on partially compactified D-branes}, Phys.\ Rev.\ D 56 (1997), 3711.
+
+\bibitem{MO} J.~C.~Myers and M.~C.~Ogilvie, \emph{New phases of $SU(3)$ and $SU(4)$ at finite temperature}, Phys.\ Rev.\ D 77 (2008), 125030.
+
+\bibitem{Polyakov} A.~M.~Polyakov, \emph{Quark confinement and topology of gauge theories}, Nucl.\ Phys.\ B 120 (1977), 429.
+
+\bibitem{SU} M.~Shifman and M.~\"Unsal, \emph{QCD-like theories on $R_3\times S_1$: a smooth journey from small to large $r(S_1)$ with double-trace deformations}, Phys.\ Rev.\ D 78 (2008), 065004.
+
+\bibitem{SZ} D.~W.~Stroock and B.~Zegarlinski, \emph{The logarithmic Sobolev inequality for discrete spin systems on a lattice}, Comm.\ Math.\ Phys.\ 149 (1992), 175.
+
+\bibitem{UY} M.~\"Unsal and L.~G.~Yaffe, \emph{Center-stabilized Yang-Mills theory: confinement and large $N$ volume independence}, Phys.\ Rev.\ D 78 (2008), 065035.
+
+\bibitem{Weiss} N.~Weiss, \emph{Effective potential for the order parameter of gauge theories at finite temperature}, Phys.\ Rev.\ D 24 (1981), 475.
+
+\bibitem{ZJ} J.~Zinn-Justin, \emph{Multi-instanton contributions in quantum mechanics}, Nucl.\ Phys.\ B 192 (1981), 125.
+
+\end{thebibliography}
+
+\end{document}

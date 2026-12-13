@@ -1,0 +1,40 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Checksums
+        run: sha256sum -c SHA256SUMS
+      - name: Layer (a) zero-float exact verification
+        working-directory: verify
+        run: |
+          python -u verify_zero_float.py | tee a.log
+          grep -Eq "^([0-9]+) / \1 checks PASS" a.log
+          grep -q "^PASS AST audit" a.log
+          ! grep -q "^FAIL" a.log
+      - name: Layer (b) 50-digit mpmath numerics
+        working-directory: verify
+        run: |
+          python -u numerics_mp50.py | tee b.log
+          grep -q "^N7 analytic route" b.log
+      - name: Layer (c) pytest -W error
+        working-directory: verify
+        run: python -m pytest -W error -q -p no:cacheprovider test_verify.py

@@ -1,0 +1,3 @@
+# layer (a) needs only the Python standard library (>= 3.10)
+pytest>=8        # layer (c)
+mpmath>=1.3      # layer (b)
